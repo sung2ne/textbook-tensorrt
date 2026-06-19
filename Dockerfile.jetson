@@ -1,0 +1,17 @@
+FROM nvcr.io/nvidia/l4t-tensorrt:10.6-trt10
+
+WORKDIR /app
+
+# 의존성 설치
+RUN apt-get update && apt-get install -y \
+    python3-pip \
+    libopencv-dev \
+    python3-opencv \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip3 install pycuda numpy
+
+# 앱 복사
+COPY . .
+
+CMD ["python3", "inference.py"]
