@@ -1,0 +1,37 @@
+# Triton 모델 구성: TensorRT-LLM 백엔드
+
+backend: "tensorrtllm"
+max_batch_size: 128
+model_transaction_policy {
+  decoupled: true
+}
+
+
+parameters {
+  key: "engine_dir"
+  value: { string_value: "/models/llama3-70b-engine" }
+}
+parameters {
+  key: "max_beam_width"
+  value: { string_value: "1" }
+}
+parameters {
+  key: "EXECUTOR_WORKER_PATH"
+  value: { string_value: "/opt/tritonserver/backends/tensorrtllm/trtllmExecutorWorker" }
+}
+parameters {
+  key: "kv_cache_reuse_level"
+  value: { string_value: "2" }  # 2: 전체 프리픽스 재사용 (최고 수준)
+}
+parameters {
+  key: "max_tokens_in_paged_kv_cache"
+  value: { string_value: "131072" }  # 128K 토큰
+}
+parameters {
+  key: "kv_cache_free_gpu_mem_fraction"
+  value: { string_value: "0.90" }  # 90% KV Cache에 할당
+}
+parameters {
+  key: "enable_chunked_context"
+  value: { string_value: "true" }
+}
