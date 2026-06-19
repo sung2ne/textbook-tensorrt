@@ -1,0 +1,39 @@
+# MPI Operator를 이용한 TensorRT-LLM 멀티노드 배포
+apiVersion: kubeflow.org/v2beta1
+kind: MPIJob
+metadata:
+  name: llama3-70b-inference
+spec:
+  slotsPerWorker: 4  # 노드당 GPU 수 (TP 크기)
+  runPolicy:
+    cleanPodPolicy: Running
+  mpiReplicaSpecs:
+    Launcher:
+      replicas: 1
+      template:
+        spec:
+          containers:
+          - name: launcher
+            image: nvcr.io/nvidia/tensorrt-llm:0.18-py3
+            command:
+            - mpirun
+            - "--np"
+            - "8"
+            - python3
+            - -m
+            - tensorrt_llm.serve
+            - --engine_dir=/models/llama3-70b-engine
+            - --tp_size=4
+            - --pp_size=2
+    Worker:
+      replicas: 2  # 노드 수 (PP 크기)
+      template:
+        spec:
+          containers:
+          - name: worker
+            image: nvcr.io/nvidia/tensorrt-llm:0.18-py3
+            resources:
+              limits:
+                nvidia.com/gpu: 4
+          nodeSelector:
+            nvidia.com/gpu.product: "NVIDIA-H100-80GB-HBM3"
