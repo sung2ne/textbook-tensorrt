@@ -1,0 +1,14 @@
+[property]
+gpu-id=0
+net-scale-factor=0.0039215697906911373
+model-engine-file=yolov8n_b4_int8.engine
+labelfile-path=coco_labels.txt
+batch-size=4
+network-mode=2
+num-detected-classes=80
+interval=0
+gie-unique-id=1
+network-type=0
+
+[class-attrs-all]
+threshold=0.5

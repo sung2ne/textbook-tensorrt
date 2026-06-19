@@ -1,0 +1,20 @@
+[streammux]
+batch-size=8
+width=1280
+height=720
+
+[source0]
+enable=1
+type=3
+uri=rtsp://cam1.local/stream
+
+[source1]
+enable=1
+type=3
+uri=rtsp://cam2.local/stream
+
+# ... source2 ~ source7 동일 패턴
+
+[primary-gie]
+batch-size=8
+config-file=ds_config_infer_primary.txt
