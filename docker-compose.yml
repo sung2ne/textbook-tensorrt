@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  inference:
+    image: myregistry/trt-server:1.2.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+      - "8001:8001"   # 메트릭 포트
+    volumes:
+      - ./engines:/app/engines:ro   # 엔진 읽기 전용 마운트
+      - ./logs:/app/logs
+    environment:
+      - ENGINE_PATH=/app/engines/resnet50_fp16.trt
+      - MAX_BATCH_SIZE=32
+      - CUDA_VISIBLE_DEVICES=0
+    
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1          # GPU 1장 할당
+              capabilities: [gpu]
+        limits:
+          memory: 16g           # 호스트 메모리 상한
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s         # 엔진 로딩 대기 시간 확보
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
