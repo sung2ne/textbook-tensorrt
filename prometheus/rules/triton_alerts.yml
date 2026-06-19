@@ -1,0 +1,53 @@
+groups:
+  - name: triton_inference
+    interval: 30s
+    rules:
+      
+      # 큐 대기 시간 > 100ms: 배치 설정 재조정 필요
+      - alert: HighQueueDelay
+        expr: |
+          histogram_quantile(0.95,
+            rate(nv_inference_queue_duration_us_bucket[5m])
+          ) > 100000
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "추론 큐 대기 시간 초과"
+          description: "P95 큐 대기 {{ $value | humanizeDuration }} > 100ms"
+
+      # GPU 활용률 < 50%: 과잉 프로비저닝 또는 요청 부족
+      - alert: LowGPUUtilization
+        expr: avg(nv_gpu_utilization) < 50
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "GPU 활용률 낮음"
+          description: "GPU 평균 활용률 {{ $value }}% < 50%"
+
+      # 오류율 > 1%: 모델 또는 인프라 이상
+      - alert: HighErrorRate
+        expr: |
+          rate(nv_inference_request_failure[5m]) /
+          (rate(nv_inference_request_success[5m]) +
+           rate(nv_inference_request_failure[5m])) > 0.01
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "추론 오류율 임계값 초과"
+          description: "오류율 {{ $value | humanizePercentage }} > 1%"
+
+      # GPU 메모리 > 90%: OOM 위험
+      - alert: GPUMemoryPressure
+        expr: |
+          nv_gpu_memory_used_bytes /
+          nv_gpu_memory_total_bytes > 0.9
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "GPU 메모리 부족 경고"
+          description: "GPU 메모리 사용률 {{ $value | humanizePercentage }} > 90%"
+      

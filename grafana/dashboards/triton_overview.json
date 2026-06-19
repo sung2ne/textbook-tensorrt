@@ -1,0 +1,42 @@
+{
+  "panels": [
+    {
+      "title": "추론 처리량 (req/s)",
+      "type": "graph",
+      "targets": [{
+        "expr": "sum(rate(nv_inference_request_success[1m])) by (model)",
+        "legendFormat": "{{ model }}"
+      }]
+    },
+    {
+      "title": "P95 레이턴시 (ms)",
+      "type": "graph",
+      "targets": [{
+        "expr": "histogram_quantile(0.95, rate(nv_inference_compute_infer_duration_us_bucket[1m])) / 1000",
+        "legendFormat": "P95"
+      }, {
+        "expr": "histogram_quantile(0.99, rate(nv_inference_compute_infer_duration_us_bucket[1m])) / 1000",
+        "legendFormat": "P99"
+      }]
+    },
+    {
+      "title": "GPU 활용률 (%)",
+      "type": "gauge",
+      "targets": [{
+        "expr": "avg(nv_gpu_utilization)"
+      }],
+      "thresholds": [
+        {"value": 30, "color": "red"},
+        {"value": 60, "color": "yellow"},
+        {"value": 80, "color": "green"}
+      ]
+    },
+    {
+      "title": "GPU 메모리 사용 (GiB)",
+      "type": "stat",
+      "targets": [{
+        "expr": "nv_gpu_memory_used_bytes / 1024 / 1024 / 1024"
+      }]
+    }
+  ]
+}
